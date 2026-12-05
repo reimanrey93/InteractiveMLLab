@@ -66,6 +66,8 @@ def construir_arbol_binario(data, atributos, atributo_clase):
     clases_unicas = np.unique(data[atributo_clase])
     if len(clases_unicas) == 1:
         return clases_unicas[0]
+    if len(atributos) == 0:
+        return data[atributo_clase].mode()[0]
 
     mejor_atributo = None
     mejor_ganancia = -1
@@ -86,6 +88,9 @@ def construir_arbol_binario(data, atributos, atributo_clase):
                 mejor_ganancia = ganancia
                 mejor_atributo = atributo
                 es_numerico = False
+
+    if mejor_atributo is None or mejor_ganancia <= 0 or (es_numerico and mejor_threshold is None):
+        return data[atributo_clase].mode()[0]
 
     if es_numerico:
         arbol = {f"{mejor_atributo} <= {mejor_threshold}": {}}
@@ -170,6 +175,8 @@ def construir_arbol_binario_categorico(data, atributos, atributo_clase, criterio
     clases_unicas = np.unique(data[atributo_clase])
     if len(clases_unicas) == 1:
         return clases_unicas[0]
+    if len(atributos) == 0:
+        return data[atributo_clase].mode()[0]
 
     mejor_atributo = None
     mejor_ganancia = -1
@@ -184,7 +191,7 @@ def construir_arbol_binario_categorico(data, atributos, atributo_clase, criterio
             mejor_grupo_izq = grupo_izq
             mejor_grupo_der = grupo_der
 
-    if mejor_atributo is None:
+    if mejor_atributo is None or mejor_ganancia <= 0:
         return data[atributo_clase].mode()[0]
 
     arbol = {mejor_atributo: {
@@ -279,6 +286,8 @@ def construir_arbol_binario_numerico(data, atributos, atributo_clase, criterio="
     clases_unicas = np.unique(data[atributo_clase])
     if len(clases_unicas) == 1:
         return clases_unicas[0]
+    if len(atributos) == 0:
+        return data[atributo_clase].mode()[0]
 
     mejor_atributo = None
     mejor_ganancia = -1
@@ -292,7 +301,7 @@ def construir_arbol_binario_numerico(data, atributos, atributo_clase, criterio="
                 mejor_atributo = atributo
                 mejor_threshold = threshold
 
-    if mejor_atributo is None:
+    if mejor_atributo is None or mejor_threshold is None or mejor_ganancia <= 0:
         return data[atributo_clase].mode()[0]
 
     arbol = {mejor_atributo: {
